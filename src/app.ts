@@ -23,12 +23,16 @@ const fourthWorker = createWorker();
 fourthWorker.run();
 
 const app = express();
+app.set('trust proxy', 1);
+
 const port = process.env.PORT!;
 const FRONTEND_URL = process.env.FRONTEND_URL!;
 const FRONTEND_CUSTOM_URL = process.env.FRONTEND_CUSTOM_URL!;
+const origins = [FRONTEND_URL, FRONTEND_CUSTOM_URL];
+if (process.env.NODE_ENV !== "production") origins.push("http://localhost:3000");
 
 app.use(cors({
-    origin : ["http://localhost:3000", FRONTEND_URL, FRONTEND_CUSTOM_URL],
+    origin : origins,
     credentials : true
 }));
 
