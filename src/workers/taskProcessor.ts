@@ -2,6 +2,7 @@ import { BadRequestError, InternalError } from "../core/CustomError";
 import { user } from "../db/schema";
 import { getTaskById, updateTask } from "../models/taskModel";
 import { makeApiCall } from "./processFunctions";
+import { UnrecoverableError } from "bullmq";
 import parser from 'cron-parser';
 
 export default async function processTask(userId: string, taskId: string) {
@@ -53,6 +54,10 @@ export default async function processTask(userId: string, taskId: string) {
         }
     } 
     catch(error : any) {
+        if (error instanceof UnrecoverableError) {
+            await updateTask(userId, taskId, { status: 'FAILED', lastRunAt: new Date() });
+            throw error;
+        }
         throw new InternalError(`Task ${taskId} failed: ${error.message}`);
     }
 };
