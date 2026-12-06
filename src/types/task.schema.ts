@@ -1,4 +1,5 @@
 import z  from "zod";
+import { isNonPublicHost } from "../lib/safeHttp";
 
 const headersSchema = z.record(
   z.string().min(1, "Header name must not be empty").max(200, "Header name must be at most 200 characters"),
@@ -17,14 +18,10 @@ const reqBodySchema = z.union([
 export const taskSchema = z.object({
   title: z.string().min(1, "Title is required"),
   targetUrl: z
-    .url({ protocol : /^https?$/, error : "Target URL can be http or https only"})
-    .refine((url) => {
-        const hostname = new URL(url).hostname;
-        const blocked = ["localhost", "127.0.0.1", "0.0.0.0", "::1"];
-        return !blocked.includes(hostname) && !hostname.startsWith("192.168.") && !hostname.startsWith("10.");
-    },
-    {error : "TargetUrl cannot point to a private/internal address"}
-  ),  
+  .url({ protocol: /^https?$/, error: "Target URL can be http or https only" })
+  .refine((url) => !isNonPublicHost(new URL(url).hostname), {
+    error: "Target URL cannot point to a private/internal address",
+  }),  
   isRepeatable: z.boolean({
     message: "isRepeatable must be a boolean value",
   }),
