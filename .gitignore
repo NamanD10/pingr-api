@@ -4,3 +4,4 @@ node_modules
 !.env.*.example
 .zip
 dist/
+seed-demo.mjs
