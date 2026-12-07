@@ -1,8 +1,10 @@
 import { Job, UnrecoverableError, Worker } from "bullmq";
 import { connection } from "../config/redis";
-import { updateTask } from "../models/taskModel";
+import { getTaskById, updateTask } from "../models/taskModel";
 import processTask from "./taskProcessor";
 import { InternalError } from "../core/CustomError";
+import { getUserDetails } from "../models/userModel";
+import { sendFailureEmail } from "../lib/sendEmail";
 
 export function createWorker() {
   const worker1 = new Worker(
@@ -73,6 +75,9 @@ export function createWorker() {
         await updateTask(userId, taskId, {status: 'FAILED'});
         console.error(`Task ${taskId} permanently failed after ${job.attemptsMade} attempts.`);
       }
+      const userEmail = (await getUserDetails(userId)).email;
+      const taskDetails = await getTaskById(userId, taskId);
+      const emailSent = await sendFailureEmail({to : userEmail, taskTitle : taskDetails.title, targetUrl: taskDetails.targetUrl});
     } else {
       console.warn(`Task ${taskId} failed attempt #${job.attemptsMade}: ${err.message}`);
     }
@@ -80,7 +85,7 @@ export function createWorker() {
 
   //handling any internal worker error
   worker1.on('error', (error : any) =>
-    {console.error(`Error in primary work`, error.message)}
+    {console.error(`Error in worker`, error.message)}
   ); 
 
   return worker1;
