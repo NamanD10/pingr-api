@@ -2,6 +2,7 @@ import axios from "axios";
 import { BadRequestError, InternalError } from "../core/CustomError";
 import { Task } from "../types/task.schema";
 import { insertResponse } from "../models/responseModel";
+import { getUserDetails } from "../models/userModel";
 import {
   assertPublicTarget,
   BlockedTargetError,
@@ -72,7 +73,6 @@ export async function makeApiCall(taskId: string, userId: string, task: Partial<
         responseBody: JSON.stringify(response.data).slice(0, 2000),
         responseHeaders: response.headers,
       });
-      //add email sending function here
       return savedResponse;
     }
   } catch (error: any) {
@@ -93,7 +93,7 @@ export async function makeApiCall(taskId: string, userId: string, task: Partial<
         : error.message,
     });
 
-    // Never retry a blocked target: it will fail every time.
+    // Not to retry blocked target
     if (blockedTarget) throw new BlockedTargetError();
 
     throw new InternalError(`Unexpected error calling ${task.targetUrl}: ${error}`);
