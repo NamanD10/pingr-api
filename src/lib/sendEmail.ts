@@ -4,7 +4,7 @@ import { InternalError } from "../core/CustomError";
 dotenv.config();
 
 const resend = new Resend(process.env.RESEND_API_KEY);
-const DASHBOARD_URL = "https://pingr.namandubey.in";
+const DASHBOARD_URL = "https://pingr.namandubey.in/dashboard";
 
 function escapeHtml(str: string) {
   return str
