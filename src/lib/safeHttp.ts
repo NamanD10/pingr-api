@@ -41,7 +41,6 @@ blocked.addSubnet("240.0.0.0", 4, "ipv4");      // reserved + broadcast
 // IPv6
 blocked.addAddress("::", "ipv6");               // unspecified
 blocked.addAddress("::1", "ipv6");              // loopback
-blocked.addSubnet("::ffff:0:0", 96, "ipv6");    // IPv4-mapped (never legit from DNS)
 blocked.addSubnet("64:ff9b::", 96, "ipv6");     // NAT64
 blocked.addSubnet("2001:db8::", 32, "ipv6");    // documentation
 blocked.addSubnet("2002::", 16, "ipv6");        // 6to4 (embeds IPv4)
