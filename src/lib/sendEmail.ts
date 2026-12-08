@@ -26,7 +26,6 @@ export const sendFailureEmail = async (opts : {
     const url = escapeHtml(opts.targetUrl);
 
     try{
-        console.log("Inside send failure email method");
         const { data, error } = await resend.emails.send({
             from: 'Pingr <worker@notifications.namandubey.in>',
             to: [opts.to],
