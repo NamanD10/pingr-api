@@ -77,7 +77,7 @@ export function createWorker() {
       }
       const userEmail = (await getUserDetails(userId)).email;
       const taskDetails = await getTaskById(userId, taskId);
-      const emailSent = await sendFailureEmail({to : userEmail, taskTitle : taskDetails.title, targetUrl: taskDetails.targetUrl});
+      const emailSent = await sendFailureEmail({to : userEmail, taskId : taskDetails.id,  taskTitle : taskDetails.title, targetUrl: taskDetails.targetUrl});
     } else {
       console.warn(`Task ${taskId} failed attempt #${job.attemptsMade}: ${err.message}`);
     }
