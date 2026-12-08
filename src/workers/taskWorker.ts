@@ -66,17 +66,20 @@ export function createWorker() {
     const { userId, taskId } = job?.data ?? {};
     const attemptsMade = job.attemptsMade + 1;  //job.attemptsMade is zero based (like array index)
     
-      //update amt of attempts
+    //update amt of attempts
     await updateTask(userId, taskId, {attempts: attemptsMade});
 
     // if no more retries left, mark as permanently failed
-    if (job.attemptsMade >= job.opts.attempts!) {   //! at the end is non-null assertion wheer we gurantee typescript that the object/property is not null
+    //! at the end is non-null assertion wheer we gurantee typescript that the object/property is not null
+    if (job.attemptsMade >= job.opts.attempts!) { 
       if (taskId) {
         await updateTask(userId, taskId, {status: 'FAILED'});
         console.error(`Task ${taskId} permanently failed after ${job.attemptsMade} attempts.`);
       }
+
       const userEmail = (await getUserDetails(userId)).email;
       const taskDetails = await getTaskById(userId, taskId);
+
       //To send email upon failure or any error like network or dns error 
       const emailSent = await sendFailureEmail({to : userEmail, taskId : taskDetails.id,  taskTitle : taskDetails.title, targetUrl: taskDetails.targetUrl});
     } else {
