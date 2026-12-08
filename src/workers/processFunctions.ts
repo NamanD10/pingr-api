@@ -94,7 +94,11 @@ export async function makeApiCall(taskId: string, userId: string, task: Partial<
     });
 
     // Not to retry blocked target
-    if (blockedTarget) throw new BlockedTargetError();
+    if (blockedTarget) { 
+      const original = error?.cause ?? error;
+      console.warn(`[ssrf] ${task.targetUrl}: ${original.message}`);
+      throw new BlockedTargetError();
+    }
 
     throw new InternalError(`Unexpected error calling ${task.targetUrl}: ${error}`);
   }
